@@ -36,6 +36,7 @@ RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm inst
 # ============================================================
 # Stage 3: Production Runtime (Minimal Alpine, no build tools)
 # ============================================================
+# checkov:skip=CKV_DOCKER_3:Master php-fpm dan entrypoint butuh root, worker berjalan sebagai www-data
 FROM php:8.3-fpm-alpine AS production
 
 LABEL org.opencontainers.image.title="LelangSisa" \

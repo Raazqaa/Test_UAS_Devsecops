@@ -32,3 +32,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Note: Jenkins runs with Docker socket mounted from host in docker-compose.ci.yml
 # Keep user root or add jenkins to host docker GID at runtime.
 USER jenkins
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:8080/login >/dev/null || exit 1
