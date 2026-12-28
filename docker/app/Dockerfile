@@ -42,7 +42,8 @@ LABEL org.opencontainers.image.title="LelangSisa" \
       org.opencontainers.image.description="Marketplace lelang makanan sisa layak jual"
 
 # Runtime libraries only (build deps installed as virtual package and purged)
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
         fcgi \
         libpq \
     && apk add --no-cache --virtual .build-deps \
