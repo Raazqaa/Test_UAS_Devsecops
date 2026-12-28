@@ -1,0 +1,64 @@
+name: Security Scan
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, "feature/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Scan secret di seluruh history
+        run: |
+          docker run --rm -v "$PWD:/repo" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks:v8.21.2 git /repo --redact --verbose
+
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: app
+            build: -f docker/app/Dockerfile .
+          - image: nginx
+            build: docker/nginx
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t lelangsisa-${{ matrix.image }}:scan ${{ matrix.build }}
+
+      # Versi dikunci di 0.69.3: rilis 0.69.4-0.69.6 pernah disusupi (CVE-2026-33634)
+      - name: Scan image (gagal kalau ada HIGH/CRITICAL yang sudah ada perbaikannya)
+        run: |
+          mkdir -p report
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD/report:/report" \
+            aquasec/trivy:0.69.3 image --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --output /report/trivy-${{ matrix.image }}.txt \
+            lelangsisa-${{ matrix.image }}:scan
+
+      - name: Tampilkan hasil
+        if: always()
+        run: cat report/*.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-${{ matrix.image }}
+          path: report/
