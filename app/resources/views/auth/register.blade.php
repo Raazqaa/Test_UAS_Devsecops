@@ -3,8 +3,8 @@
 @section('title', 'Daftar')
 
 @section('content')
-<div class="card max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-6" style="max-width:460px; margin:2rem auto;">
-    <h1 style="margin-top:0; font-size:1.5rem; font-weight:700;">Daftar Akun LelangSisa</h1>
+<div class="u3 card max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-6">
+    <h1 class="u4">Daftar Akun LelangSisa</h1>
     <form action="{{ route('register.store') }}" method="POST">
         @csrf
         <div class="field mb-3">
@@ -30,10 +30,10 @@
             <label for="password_confirmation">Konfirmasi Kata Sandi</label>
             <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8">
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Buat Akun</button>
+        <button type="submit" class="u5 btn btn-primary">Buat Akun</button>
     </form>
-    <p style="margin-bottom:0; margin-top:1rem; text-align:center; font-size:.9rem;">
-        Sudah punya akun? <a href="{{ route('login') }}" style="color:#047857; font-weight:600;">Masuk di sini</a>
+    <p class="u6">
+        Sudah punya akun? <a class="u7" href="{{ route('login') }}">Masuk di sini</a>
     </p>
 </div>
 @endsection

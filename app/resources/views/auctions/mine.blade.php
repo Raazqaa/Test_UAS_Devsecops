@@ -3,14 +3,14 @@
 @section('title', 'Barang Lelang Saya')
 
 @section('content')
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem;">
-    <h1 style="margin:0; font-size:1.6rem; font-weight:800;">Barang Lelang Saya</h1>
+<div class="u49">
+    <h1 class="u50">Barang Lelang Saya</h1>
     <a href="{{ route('auctions.create') }}" class="btn btn-primary">+ Tambah Barang</a>
 </div>
 
-<div class="card" style="overflow-x:auto;">
+<div class="u51 card">
     @if ($auctions->isEmpty())
-        <p style="color:#64748b; text-align:center; padding:1.5rem 0;">Anda belum menambahkan barang lelang.</p>
+        <p class="u52">Anda belum menambahkan barang lelang.</p>
     @else
         <table>
             <thead>
@@ -27,7 +27,7 @@
                 @foreach ($auctions as $auction)
                     <tr>
                         <td>
-                            <a href="{{ route('auctions.show', $auction) }}" style="color:#047857; font-weight:600; text-decoration:none;">
+                            <a class="u53" href="{{ route('auctions.show', $auction) }}">
                                 {{ $auction->title }}
                             </a>
                         </td>
@@ -39,23 +39,23 @@
                         <td>Rp {{ number_format($auction->current_price, 0, ',', '.') }}</td>
                         <td>{{ $auction->bids_count }}</td>
                         <td>{{ $auction->ends_at->format('d M Y H:i') }}</td>
-                        <td style="white-space:nowrap;">
+                        <td class="u54">
                             @if ($auction->bids_count === 0 && $auction->status === 'open')
-                                <a href="{{ route('auctions.edit', $auction) }}" class="btn btn-outline" style="padding:.3rem .65rem; font-size:.82rem;">Edit</a>
-                                <form action="{{ route('auctions.destroy', $auction) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus barang ini?')">
+                                <a href="{{ route('auctions.edit', $auction) }}" class="u55 btn btn-outline">Edit</a>
+                                <form class="u1" action="{{ route('auctions.destroy', $auction) }}" method="POST" data-confirm="Hapus barang ini?">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger" style="padding:.3rem .65rem; font-size:.82rem;">Hapus</button>
+                                    <button type="submit" class="u55 btn btn-danger">Hapus</button>
                                 </form>
                             @else
-                                <span style="font-size:.8rem; color:#64748b;">Terkunci</span>
+                                <span class="u25">Terkunci</span>
                             @endif
                         </td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
-        <div style="margin-top:1rem;">{{ $auctions->links() }}</div>
+        <div class="u56">{{ $auctions->links() }}</div>
     @endif
 </div>
 @endsection
