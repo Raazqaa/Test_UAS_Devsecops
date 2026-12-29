@@ -6,7 +6,7 @@
     <label for="description">Deskripsi & Kondisi Makanan</label>
     <textarea id="description" name="description" rows="4" required maxlength="2000">{{ old('description', $auction->description ?? '') }}</textarea>
 </div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.9rem;">
+<div class="u35">
     <div class="field">
         <label for="category">Kategori</label>
         <select id="category" name="category" required>
@@ -20,7 +20,7 @@
         <input id="quantity" type="text" name="quantity" value="{{ old('quantity', $auction->quantity ?? '') }}" required maxlength="80" placeholder="Contoh: 5 kotak">
     </div>
 </div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.9rem;">
+<div class="u35">
     <div class="field">
         <label for="starting_price">Harga Awal (Rp)</label>
         <input id="starting_price" type="number" name="starting_price" min="1000" value="{{ old('starting_price', $auction->starting_price ?? 10000) }}" required>
@@ -30,7 +30,7 @@
         <input id="min_increment" type="number" name="min_increment" min="500" value="{{ old('min_increment', $auction->min_increment ?? 2000) }}" required>
     </div>
 </div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.9rem;">
+<div class="u35">
     <div class="field">
         <label for="ends_at">Batas Akhir Lelang</label>
         <input id="ends_at" type="datetime-local" name="ends_at" value="{{ old('ends_at', isset($auction) ? $auction->ends_at->format('Y-m-d\TH:i') : now()->addHours(3)->format('Y-m-d\TH:i')) }}" required>
