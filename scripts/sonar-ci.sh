@@ -35,14 +35,22 @@ api qualitygates/set_as_default -d name=lelangsisa
 TOKEN=$(api user_tokens/generate -d name=ci -d type=GLOBAL_ANALYSIS_TOKEN | jq -r .token)
 echo "::add-mask::$TOKEN"
 
+mkdir -p report
 status=0
 docker run --rm --network host --user "$(id -u):$(id -g)" \
   -e SONAR_HOST_URL="$URL" -e SONAR_TOKEN="$TOKEN" -e SONAR_USER_HOME=/tmp/.sonar \
   -v "$PWD:$PWD" -w "$PWD/app" \
-  sonarsource/sonar-scanner-cli:11 -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 || status=$?
+  sonarsource/sonar-scanner-cli:11 -Dsonar.working.directory="$PWD/app/.scannerwork" -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 2>&1 | tee report/scanner.log || status=$?
 
-mkdir -p report
-curl -fsS -u "$ADMIN:$PASS" "$URL/api/qualitygates/project_status?projectKey=lelangsisa" > report/quality-gate.json || true
+# Project key diambil dari laporan scanner. File ini hanya ada kalau analisis berhasil terkirim.
+KEY=$(sed -n 's/^projectKey=//p' app/.scannerwork/report-task.txt 2>/dev/null || true)
+if [ -z "$KEY" ]; then
+  echo "::error::Scanner gagal sebelum mengirim analisis. Lihat report/scanner.log."
+  docker logs --tail 100 sonarqube > report/server.log 2>&1 || true
+  exit 1
+fi
+curl -fsS -u "$ADMIN:$PASS" "$URL/api/qualitygates/project_status?projectKey=$KEY" > report/quality-gate.json ||
+  echo "::warning::Gagal mengambil hasil quality gate untuk project $KEY"
 {
   echo "## SonarQube Quality Gate"
   echo '| Metrik | Nilai | Status |'
