@@ -74,16 +74,53 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Scan Dockerfile, Ansible, dan GitHub Actions
+      - name: Scan Dockerfile, Ansible, Kubernetes, dan GitHub Actions
         run: |
           pip install --quiet checkov==3.4.20
           mkdir -p report
           set -o pipefail
-          checkov -d . --framework dockerfile github_actions ansible secrets \
+          checkov -d . --framework dockerfile github_actions ansible kubernetes secrets \
             --compact --quiet --skip-download | tee report/checkov.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: checkov
+          path: report/
+
+  sonarqube:
+    name: sonarqube
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: pcov
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Test dengan coverage
+        working-directory: app
+        run: |
+          composer install --no-interaction --prefer-dist
+          npm install --no-audit --no-fund
+          npm run build
+          cp ../.env.example .env
+          php artisan key:generate
+          mkdir -p coverage
+          vendor/bin/pest --coverage-clover=coverage/clover.xml --log-junit=coverage/junit.xml
+
+      - name: Scan dan quality gate
+        run: bash scripts/sonar-ci.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonarqube
           path: report/
