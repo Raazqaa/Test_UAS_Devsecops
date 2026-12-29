@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\Rule;
 
 #[Fillable([
     'seller_id',
@@ -41,6 +42,25 @@ class Auction extends Model
         'Minuman',
         'Snack & Kue',
     ];
+
+    /**
+     * Aturan validasi yang dipakai form web dan REST API.
+     *
+     * @return array<string, mixed>
+     */
+    public static function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:2000'],
+            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'quantity' => ['required', 'string', 'max:80'],
+            'starting_price' => ['required', 'integer', 'min:1000', 'max:100000000'],
+            'min_increment' => ['required', 'integer', 'min:500', 'max:10000000'],
+            'expires_at' => ['required', 'date', 'after:now'],
+            'ends_at' => ['required', 'date', 'after:now', 'before_or_equal:expires_at'],
+        ];
+    }
 
     protected function casts(): array
     {
