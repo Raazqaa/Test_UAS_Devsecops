@@ -62,3 +62,27 @@ jobs:
         with:
           name: trivy-${{ matrix.image }}
           path: report/
+
+  checkov:
+    name: checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Scan Dockerfile, Ansible, dan GitHub Actions
+        run: |
+          pip install --quiet checkov==3.4.20
+          mkdir -p report
+          set -o pipefail
+          checkov -d . --framework dockerfile github_actions ansible secrets \
+            --compact --quiet --skip-download | tee report/checkov.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkov
+          path: report/

@@ -69,6 +69,10 @@
               - docker-compose-plugin
             state: present
             update_cache: true
+      rescue:
+        - name: Hentikan dengan pesan jelas kalau instalasi Docker gagal
+          ansible.builtin.fail:
+            msg: "Instalasi Docker gagal pada task '{{ ansible_failed_task.name }}'."
 
     - name: Check if OpenJDK 17 (Jenkins agent runtime) is installed
       ansible.builtin.command: java -version

@@ -115,6 +115,7 @@
       changed_when: "'Recreated' in up_result.stderr or 'Created' in up_result.stderr or 'Started' in up_result.stderr"
 
     - name: Verify application /health endpoint returns HTTP 200
+      # checkov:skip=CKV2_ANSIBLE_1:Health check lewat network Docker internal, tanpa TLS
       ansible.builtin.uri:
         url: "{{ health_check_url }}"
         method: GET
