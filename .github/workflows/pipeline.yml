@@ -28,9 +28,12 @@ jobs:
   compliance:
     uses: ./.github/workflows/compliance.yml
 
+  kubernetes:
+    uses: ./.github/workflows/k8s.yml
+
   publish:
     name: publish-image
-    needs: [ci, security, compliance]
+    needs: [ci, security, compliance, kubernetes]
     runs-on: ubuntu-latest
     permissions:
       contents: read
