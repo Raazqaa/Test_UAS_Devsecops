@@ -7,7 +7,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuctionController extends Controller
@@ -78,7 +77,7 @@ class AuctionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $this->validateAuction($request);
+        $validated = $request->validate(Auction::rules());
 
         $auction = Auction::create([
             ...$validated,
@@ -122,7 +121,7 @@ class AuctionController extends Controller
                 ->withErrors(['auction' => 'Barang yang sudah ditawar atau ditutup tidak dapat diubah.']);
         }
 
-        $validated = $this->validateAuction($request);
+        $validated = $request->validate(Auction::rules());
 
         $auction->update([
             ...$validated,
@@ -160,23 +159,6 @@ class AuctionController extends Controller
         return redirect()
             ->route('auctions.mine')
             ->with('success', 'Barang lelang berhasil dihapus.');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validateAuction(Request $request): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string', 'max:2000'],
-            'category' => ['required', Rule::in(Auction::CATEGORIES)],
-            'quantity' => ['required', 'string', 'max:80'],
-            'starting_price' => ['required', 'integer', 'min:1000', 'max:100000000'],
-            'min_increment' => ['required', 'integer', 'min:500', 'max:10000000'],
-            'expires_at' => ['required', 'date', 'after:now'],
-            'ends_at' => ['required', 'date', 'after:now', 'before_or_equal:expires_at'],
-        ]);
     }
 
     private function authorizeOwnership(Auction $auction): void
