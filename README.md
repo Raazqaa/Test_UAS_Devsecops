@@ -45,3 +45,5 @@ Demo rollback: *Build with Parameters*, centang `SIMULASI_GAGAL` (perlu minimal 
 
 ## Demo kegagalan (container down)
 `docker stop lelangsisa-mon-node-exporter-1`, tunggu sekitar 2 menit, lihat alert ServiceDown di Prometheus dan Discord, lalu `docker start lelangsisa-mon-node-exporter-1`.
+
+![Pipeline](https://github.com/Raazqaa/Test_UAS_Devsecops/actions/workflows/pipeline.yml/badge.svg)
