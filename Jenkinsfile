@@ -216,7 +216,7 @@ pipeline {
             }
         }
 
-        stage('Rollback Production') {
+                stage('Rollback Production') {
             when {
                 expression { return env.NEED_ROLLBACK == 'true' }
             }
@@ -234,13 +234,17 @@ pipeline {
                             --vault-password-file "\${VAULT_PASS_FILE}"
                     """
                 }
+                script { env.ROLLBACK_OK = 'true' }
             }
             post {
-                success {
-                    script { notifyDiscord('Rollback Production', 'WARNING', 'Production berhasil di-rollback ke versi sebelumnya.') }
-                }
                 failure {
-                    script { notifyDiscord('Rollback Production', 'FAILURE', 'KRITIS: Rollback otomatis production gagal! Perlu intervensi manual.') }
+                    script {
+                        if (env.ROLLBACK_OK == 'true') {
+                            notifyDiscord('Rollback Production', 'WARNING', 'Production berhasil di-rollback ke versi sebelumnya.')
+                        } else {
+                            notifyDiscord('Rollback Production', 'FAILURE', 'KRITIS: Rollback otomatis production gagal! Perlu intervensi manual.')
+                        }
+                    }
                 }
             }
         }
